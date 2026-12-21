@@ -1,0 +1,155 @@
+@model TelaPatio
+@{
+    ViewData["Title"] = "Dias de Pátio";
+    var carros = Model.Carros;
+    var media = carros.Count > 0
+        ? (int)Math.Round(carros.Average(c => c.DiasParado), MidpointRounding.AwayFromZero)
+        : 0;
+    var naVitrine = carros.Count(c => c.NaVitrine);
+    var hoje = Relogio.Hoje;
+    var reais = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+}
+
+<header class="topo miolo">
+    <div class="topo-linha">
+        <details class="menu">
+            <summary aria-label="Menu">
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+            </summary>
+            <nav>
+                <a asp-controller="Patio" asp-action="Index">Pátio</a>
+            </nav>
+        </details>
+        <h1>Dias de Pátio</h1>
+
+        <details class="incluir" open="@Model.FormularioAberto">
+            <summary class="botao">Incluir carro</summary>
+            <form method="post" asp-controller="Patio" asp-action="Incluir">
+                <div asp-validation-summary="All" class="erros"></div>
+                <input type="hidden" asp-for="Novo.Chave" />
+
+                <label class="largo">Modelo
+                    <input asp-for="Novo.Modelo" required maxlength="40" />
+                </label>
+                <label>Placa
+                    <input asp-for="Novo.Placa" required maxlength="8" />
+                </label>
+                <label>Tipo
+                    <select asp-for="Novo.Tipo" required>
+                        <option value="">Escolha</option>
+                        <option value="Hatch">Hatch</option>
+                        <option value="Sedan">Sedã</option>
+                        <option value="Picape">Picape</option>
+                        <option value="Suv">SUV</option>
+                    </select>
+                </label>
+                <label>Cor
+                    <select asp-for="Novo.Cor" required>
+                        <option value="">Escolha</option>
+                        @foreach (var cor in NovoCarro.Cores.Keys)
+                        {
+                            <option value="@cor">@cor</option>
+                        }
+                    </select>
+                </label>
+                <label>Custo (R$)
+                    <input asp-for="Novo.Custo" required inputmode="decimal" placeholder="45.000,00" />
+                </label>
+                <label>Data de entrada
+                    <input asp-for="Novo.Entrada" required max="@hoje.ToString("yyyy-MM-dd")" />
+                </label>
+
+                <button type="submit" class="botao largo">Incluir</button>
+            </form>
+        </details>
+    </div>
+
+    <p class="media">
+        <strong>@(carros.Count > 0 ? media.ToString() : "–")</strong>
+        <span>@(media == 1 ? "dia parado" : "dias parados"), em média</span>
+    </p>
+    <p class="resumo">
+        @carros.Count @(carros.Count == 1 ? "carro" : "carros") no pátio · @naVitrine na vitrine
+    </p>
+</header>
+
+<main class="miolo">
+    @if (carros.Count == 0)
+    {
+        <p class="vazio">Nenhum carro no pátio.</p>
+    }
+    else
+    {
+        <div class="linha escala" aria-hidden="true">
+            <div></div>
+            <div class="regua">
+                <span style="--dia: 0">0</span>
+                <span style="--dia: 30">30</span>
+                <span style="--dia: 60">60</span>
+                <span style="--dia: 90">90 dias</span>
+            </div>
+        </div>
+    }
+
+    <ul>
+        @foreach (var carro in carros)
+        {
+            <li id="carro-@carro.Id" class="linha">
+                <div class="ficha">
+                    <div class="dados">
+                        <h2>@carro.Modelo</h2>
+                        <p><span class="placa">@carro.Placa</span> <strong>@carro.DiasParado @(carro.DiasParado == 1 ? "dia" : "dias")</strong></p>
+                        <p class="custo" title="Custo do carro: @carro.Custo.ToString("C", reais)">
+                            Parado já custou <strong>@carro.CustoParado.ToString("C", reais)</strong>
+                        </p>
+                    </div>
+
+                    <form class="etapas" method="post" asp-controller="Patio" asp-action="Marcar" asp-route-id="@carro.Id">
+                        @foreach (var etapa in Carro.NomesDasEtapas)
+                        {
+                            var feita = carro.Feita(etapa);
+                            var descricao = feita
+                                ? $"{etapa}: feita em {Relogio.ParaBrasilia(carro.Etapas[etapa].FeitaEm!.Value):dd/MM/yyyy 'às' HH:mm}. Clique para reabrir"
+                                : $"{etapa}: falta. Clique para dar baixa";
+
+                            <button type="submit" name="etapa" value="@etapa" class="@(feita ? "feita" : "falta")"
+                                    asp-controller="Patio" asp-action="Marcar" asp-route-id="@carro.Id"
+                                    asp-route-feita="@(feita ? "false" : "true")"
+                                    title="@descricao" aria-label="@descricao">
+                                <partial name="_Etapa" model="etapa" />
+                                <span>@etapa</span>
+                            </button>
+                        }
+                    </form>
+
+                    <div class="rodape">
+                        @if (carro.NaVitrine)
+                        {
+                            <span class="vitrine">Na vitrine</span>
+                        }
+                        <form method="post" asp-controller="Patio" asp-action="Vendido" asp-route-id="@carro.Id">
+                            <button type="submit" class="vendido">Vendido</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="pista @(carro.DiasParado > 60 ? "passou" : "")">
+                    <i class="faixa"></i>
+                    @if (carro.DiasParado > 60)
+                    {
+                        <i class="faixa amarela"></i>
+                    }
+                    <div class="regua">
+                        <i class="marca" style="--dia: 30"></i>
+                        <i class="marca" style="--dia: 60"></i>
+                        <div class="carro" style="--dia: @Math.Clamp(carro.DiasParado, 0, 90)">
+                            <partial name="_Silhueta" model="carro" />
+                        </div>
+                    </div>
+                </div>
+            </li>
+        }
+    </ul>
+</main>

@@ -1,0 +1,32 @@
+@model Carro
+@{
+    // Todos os carros olham para a direita, o sentido em que andam na pista.
+    var (lataria, vidros) = Model.Carroceria switch
+    {
+        Carroceria.Hatch => (
+            "M7 31V20l5-3 10-10h29l18 11 17 3q5 1 5 6v4Z",
+            "M18 17l7-7h11v7ZM40 10h10l11 7H40Z"),
+        Carroceria.Sedan => (
+            "M3 31v-9q0-4 5-4h13L34 8h23l15 11 16 2q5 1 5 6v4Z",
+            "M26 18l10-7h8v7ZM48 11h8l10 7H48Z"),
+        Carroceria.Picape => (
+            "M3 31V18h38V9q0-2 3-2h18l13 11 14 3q4 1 4 6v4Z",
+            "M46 11h7v7h-7ZM57 11h4l9 7H57Z"),
+        _ => (
+            "M5 31V10q0-5 6-5h49l14 12 15 2q5 1 5 6v6Z",
+            "M11 10h16v8H11ZM31 10h15v8H31ZM50 10h8l9 8H50Z")
+    };
+}
+
+<svg class="silhueta" viewBox="0 0 96 40" width="96" height="40" role="img" aria-label="@Model.Carroceria, @Model.DiasParado dias">
+    <path class="lataria" d="@lataria" fill="@Model.Cor" />
+    <path class="vidros" d="@vidros" />
+    <g class="rodas">
+        <circle cx="23" cy="31" r="7" />
+        <circle cx="74" cy="31" r="7" />
+    </g>
+    <g class="calotas">
+        <circle cx="23" cy="31" r="2.5" />
+        <circle cx="74" cy="31" r="2.5" />
+    </g>
+</svg>

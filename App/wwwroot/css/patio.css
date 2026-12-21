@@ -1,0 +1,144 @@
+@font-face { font-family: Inter; font-weight: 400; src: url("../fontes/Inter-400.ttf"); }
+@font-face { font-family: Inter; font-weight: 600; src: url("../fontes/Inter-600.ttf"); }
+@font-face { font-family: Inter; font-weight: 800; src: url("../fontes/Inter-800.ttf"); }
+
+/* Sem degradê. O amarelo só entra na faixa de quem passou de 60 dias. */
+:root {
+    --fundo: #fff;
+    --asfalto: #222427;
+    --suave: #63676e;
+    --borda: #e3e4e7;
+    --amarelo: #f5c400;
+    /* Meia largura do carro: é a folga da régua nas pontas da pista. */
+    --folga: 48px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background: var(--fundo);
+    color: var(--asfalto);
+    font: 16px/1.4 Inter, system-ui, sans-serif;
+}
+
+.miolo { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+ul { list-style: none; padding-bottom: 32px; }
+
+/* Topo */
+.topo { padding-top: 16px; padding-bottom: 20px; }
+.topo-linha { display: flex; align-items: center; gap: 12px; }
+.topo h1 { font-size: 1.15rem; font-weight: 600; }
+
+.media { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; margin-top: 8px; }
+.media strong { font-size: clamp(5rem, 22vw, 9rem); font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+.media span { font-size: 1.25rem; font-weight: 600; }
+.resumo { color: var(--suave); }
+
+/* Menu */
+.menu { position: relative; }
+.menu summary { display: flex; cursor: pointer; list-style: none; padding: 4px; border-radius: 6px; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary:hover { background: var(--borda); }
+.menu svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.menu nav {
+    position: absolute; z-index: 2; top: 100%; left: 0; min-width: 180px; margin-top: 4px; padding: 4px;
+    background: var(--fundo); border: 1px solid var(--borda); border-radius: 8px; box-shadow: 0 8px 24px #0002;
+}
+.menu nav a { display: block; padding: 8px 12px; border-radius: 6px; color: inherit; text-decoration: none; }
+.menu nav a:hover { background: var(--borda); }
+
+/* Botões e formulário de inclusão */
+.botao {
+    display: inline-block; padding: 8px 16px; border: 0; border-radius: 6px;
+    background: var(--asfalto); color: var(--fundo); font: inherit; font-weight: 600; cursor: pointer;
+}
+.incluir { position: relative; margin-left: auto; }
+.incluir summary { list-style: none; }
+.incluir summary::-webkit-details-marker { display: none; }
+.incluir form {
+    position: absolute; z-index: 2; top: 100%; right: 0; width: min(440px, calc(100vw - 32px)); margin-top: 6px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px;
+    background: var(--fundo); border: 1px solid var(--borda); border-radius: 8px; box-shadow: 0 8px 24px #0002;
+}
+.incluir label { display: grid; gap: 2px; font-size: .8rem; font-weight: 600; }
+.incluir input, .incluir select {
+    width: 100%; padding: 7px 8px; border: 1px solid #b9bcc2; border-radius: 6px;
+    background: var(--fundo); color: inherit; font: inherit; font-weight: 400; font-size: .95rem;
+}
+.incluir .largo, .incluir .erros { grid-column: 1 / -1; }
+.incluir .erros { font-size: .85rem; font-weight: 600; }
+.incluir .erros ul { padding: 8px 12px; border-left: 4px solid var(--asfalto); background: var(--borda); }
+.incluir .validation-summary-valid { display: none; }
+
+.custo { font-size: .85rem; color: var(--suave); }
+.custo strong { color: var(--asfalto); }
+
+.rodape { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.vitrine {
+    margin-right: auto; padding: 3px 10px; border-radius: 999px;
+    background: var(--asfalto); color: var(--fundo); font-size: .8rem; font-weight: 600;
+}
+.vendido {
+    padding: 4px 14px; border: 1.5px solid var(--asfalto); border-radius: 6px;
+    background: var(--fundo); color: inherit; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer;
+}
+.vendido:hover { background: var(--borda); }
+
+/* Uma linha por carro: ficha de um lado, pista do outro */
+.linha { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: center; }
+li.linha { padding: 14px 0; border-top: 1px solid var(--borda); }
+
+.dados h2 { font-size: 1.05rem; font-weight: 600; }
+.dados p { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+.placa {
+    padding: 0 6px; border: 1.5px solid var(--asfalto); border-radius: 4px;
+    font-size: .8rem; font-weight: 600; letter-spacing: .08em;
+}
+.dados strong { font-weight: 800; }
+
+/* Etapas: cheia quando feita, só contorno quando falta */
+.etapas { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 8px; }
+.etapas button {
+    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0;
+    background: none; border: 0; border-radius: 6px; color: inherit; font: inherit; font-size: .7rem; cursor: pointer;
+}
+.etapas button:hover { background: var(--borda); }
+.etapas .forma { stroke: var(--asfalto); stroke-width: 1.6; stroke-linejoin: round; }
+.etapas .detalhe { fill: none; stroke-width: 1.6; stroke-linecap: round; }
+.etapas .feita .forma { fill: var(--asfalto); }
+.etapas .feita .detalhe { stroke: var(--fundo); }
+.etapas .falta .forma { fill: none; }
+.etapas .falta .detalhe { stroke: var(--asfalto); }
+.etapas .falta span { color: var(--suave); }
+
+/* Pista de 0 a 90 dias */
+.pista { position: relative; height: 72px; background: var(--asfalto); border-radius: 6px; }
+.regua { position: relative; margin: 0 var(--folga); height: 100%; }
+.regua > * { position: absolute; left: calc(var(--dia) / 90 * 100%); transform: translateX(-50%); }
+
+.escala .regua { height: 20px; color: var(--suave); font-size: .75rem; white-space: nowrap; }
+
+.marca { top: 0; width: 2px; height: 10px; background: #fff6; }
+
+.faixa { position: absolute; left: 0; right: 0; bottom: 8px; border-top: 3px dashed #fff; }
+/* Ponto da pista que corresponde a 60 dias. */
+.passou .faixa { right: calc((100% - 2 * var(--folga)) / 3 + var(--folga)); }
+.passou .faixa.amarela {
+    right: 0;
+    left: calc((100% - 2 * var(--folga)) * 2 / 3 + var(--folga));
+    border-color: var(--amarelo);
+}
+
+.carro { bottom: 14px; }
+.silhueta { display: block; }
+.silhueta .lataria { stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; }
+.silhueta .vidros { fill: #4a5058; }
+.silhueta .rodas { fill: #000; stroke: #fff; stroke-width: 1.2; }
+.silhueta .calotas { fill: #c9ccd1; }
+
+.vazio { padding: 32px 0; color: var(--suave); }
+
+@media (max-width: 720px) {
+    .linha { grid-template-columns: 1fr; gap: 8px; }
+    .escala > div:first-child { display: none; }
+}

@@ -1,0 +1,21 @@
+@model string
+
+<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+    @switch (Model)
+    {
+        case "Lavagem":
+            <path class="forma" d="M12 3s-6.5 7.4-6.5 11.5a6.5 6.5 0 0 0 13 0C18.500 10.400 12 3 12 3Z" />
+            break;
+        case "Mecânica":
+            <path class="forma" d="M14.500 3a6 6 0 0 0-5.3 8.400L3.500 17.100a2.400 2.400 0 0 0 3.400 3.400l5.700-5.700A6 6 0 0 0 20.400 7.500L17 10.900l-3.300-.6-.6-3.300L16.500 3.600A6 6 0 0 0 14.500 3Z" />
+            break;
+        case "Documento":
+            <path class="forma" d="M5 3h9l5 5v13H5Z" />
+            <path class="detalhe" d="M8.500 12h7M8.500 16h7" />
+            break;
+        default:
+            <path class="forma" d="M3 7.500h4.500L9.500 5h5l2 2.500H21V19H3Z" />
+            <circle class="detalhe" cx="12" cy="13" r="3.3" />
+            break;
+    }
+</svg>
