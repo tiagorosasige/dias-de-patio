@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using VendaERP.Core;
@@ -10,8 +11,10 @@ namespace App.Models
     {
         private const string Colecao = "PatioCarro";
 
+        // Este objeto é criado a cada requisição. A lista lembra em quais bancos o índice já foi conferido.
+        private static readonly ConditionalWeakTable<IMongoDatabase, object> BancosComIndice = new();
+
         private readonly DBAccess _db;
-        private readonly object _trava = new();
         private IMongoCollection<Carro>? _carros;
 
         public PatioBanco(DBAccess db) => _db = db;
@@ -22,12 +25,12 @@ namespace App.Models
         {
             get
             {
-                lock (_trava)
+                if (_carros != null) return _carros;
+
+                var colecao = _db.GetCollection<Carro>(Colecao);
+
+                if (!BancosComIndice.TryGetValue(colecao.Database, out _))
                 {
-                    if (_carros != null) return _carros;
-
-                    var colecao = _db.GetCollection<Carro>(Colecao);
-
                     // O próprio banco impede a mesma placa duas vezes na pista.
                     colecao.Indexes.CreateOne(new CreateIndexModel<Carro>(
                         Builders<Carro>.IndexKeys.Ascending(c => c.PlacaChave),
@@ -38,8 +41,10 @@ namespace App.Models
                             PartialFilterExpression = Filtro.Eq(c => c.NaPista, true)
                         }));
 
-                    return _carros = colecao;
+                    BancosComIndice.AddOrUpdate(colecao.Database, Colecao);
                 }
+
+                return _carros = colecao;
             }
         }
 

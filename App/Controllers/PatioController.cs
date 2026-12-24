@@ -1,13 +1,15 @@
 using App.Models;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
+using VendaERP.Core.Security;
 
 namespace App.Controllers
 {
     public class PatioController : Controller
     {
         private static readonly object TravaDaVenda = new();
-        private static DateTime _ultimaVenda;
+        // Por banco: o app atende várias licenças, e o clique de uma não pode segurar a venda de outra.
+        private static readonly Dictionary<string, DateTime> UltimasVendas = new();
 
         private readonly IPatio _patio;
 
@@ -56,12 +58,16 @@ namespace App.Controllers
         [HttpPost]
         public IActionResult Vendido(string id)
         {
+            // No modo de exemplo não há licença, e a chave fica vazia.
+            var banco = LicencaMiddleware.AcessoAtual(HttpContext)?.Banco?.DatabaseNamespace.DatabaseName ?? "";
+
             lock (TravaDaVenda)
             {
                 // Quando a linha some, outra sobe para o mesmo lugar: o segundo toque de um
                 // clique duplo não pode vender o carro seguinte.
-                if (DateTime.UtcNow - _ultimaVenda >= Carro.IntervaloDoCliqueRepetido && _patio.Vender(id))
-                    _ultimaVenda = DateTime.UtcNow;
+                var ultima = UltimasVendas.GetValueOrDefault(banco);
+                if (DateTime.UtcNow - ultima >= Carro.IntervaloDoCliqueRepetido && _patio.Vender(id))
+                    UltimasVendas[banco] = DateTime.UtcNow;
             }
 
             return RedirectToAction(nameof(Index));

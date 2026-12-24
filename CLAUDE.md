@@ -1,6 +1,6 @@
 # Dias de Pátio
 
-App simples para revenda de carros usados, feito sobre o modelo de telas do Venda ERP (ASP.NET Core MVC, net6.0). Uma tela só: há quantos dias cada carro está parado e o que falta para ele ir para a vitrine.
+App simples para revenda de carros usados, feito sobre o modelo de telas do Venda ERP (ASP.NET Core MVC, .NET 8). Uma tela só: há quantos dias cada carro está parado e o que falta para ele ir para a vitrine.
 
 ## Regras
 
@@ -10,9 +10,9 @@ App simples para revenda de carros usados, feito sobre o modelo de telas do Vend
 
 ### Limites
 - Trabalhar só nesta pasta (`dias-de-patio`).
-- Não alterar a pasta `App/VendaERP.Core`.
-- Não alterar as linhas de `DBSettings` e `DBAccess` em `App/Program.cs`.
-- Não abrir o `appsettings.json`.
+- Não alterar a pasta `App/VendaERP.Core` (inclui `Security/`) nem o arquivo `App/GlobalData.cs`.
+- Não alterar as linhas de `DBSettings`, `ConexoesPorLicenca`, `DBAccess` e `LicencaMiddleware` em `App/Program.cs`.
+- Não abrir o `appsettings.Local.json`.
 
 ### Execução
 - O app já roda com `dotnet watch` na porta 5210. Não iniciar outro.
