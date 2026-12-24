@@ -73,6 +73,10 @@
     <p class="resumo">
         @carros.Count @(carros.Count == 1 ? "carro" : "carros") no pátio · @naVitrine na vitrine
     </p>
+    @if (carros.Count >= Carro.MaximoNaTela)
+    {
+        <p class="resumo">A tela mostra os @Carro.MaximoNaTela carros parados há mais tempo. Os demais aparecem quando estes forem vendidos.</p>
+    }
 </header>
 
 <main class="miolo">

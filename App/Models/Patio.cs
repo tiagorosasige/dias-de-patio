@@ -23,6 +23,9 @@ namespace App.Models
         public static readonly string[] NomesDasEtapas = { "Lavagem", "Mecânica", "Documento", "Fotos" };
         public static readonly TimeSpan IntervaloDoCliqueRepetido = TimeSpan.FromSeconds(1);
 
+        // Teto de carros na tela. Passou disso, aparecem os parados há mais tempo.
+        public const int MaximoNaTela = 500;
+
         public string Modelo { get; set; } = "";
         public string Placa { get; set; } = "";
 
@@ -118,6 +121,7 @@ namespace App.Models
                 return _carros
                     .Where(c => c.NaPista)
                     .OrderByDescending(c => c.DiasParado)
+                    .Take(Carro.MaximoNaTela)
                     .Select(c => c.Copia())
                     .ToList();
             }

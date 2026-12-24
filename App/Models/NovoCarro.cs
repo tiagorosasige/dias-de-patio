@@ -21,6 +21,7 @@ namespace App.Models
         };
 
         // Identifica este preenchimento do formulário, para o envio repetido.
+        [StringLength(24, ErrorMessage = "Abra o formulário de novo.")]
         public string? Chave { get; set; }
 
         [Required(ErrorMessage = "Informe o modelo.")]
@@ -28,15 +29,18 @@ namespace App.Models
         public string? Modelo { get; set; }
 
         [Required(ErrorMessage = "Informe a placa.")]
+        [StringLength(10, ErrorMessage = "Placa inválida. Use ABC1234 ou ABC1D23.")]
         public string? Placa { get; set; }
 
         [Required(ErrorMessage = "Escolha o tipo.")]
         public Carroceria? Tipo { get; set; }
 
         [Required(ErrorMessage = "Escolha a cor.")]
+        [StringLength(20, ErrorMessage = "Escolha uma cor da lista.")]
         public string? Cor { get; set; }
 
         [Required(ErrorMessage = "Informe o custo.")]
+        [StringLength(20, ErrorMessage = "Custo inválido. Exemplo: 45.000,00.")]
         public string? Custo { get; set; }
 
         [Required(ErrorMessage = "Informe a data de entrada.")]
@@ -52,10 +56,12 @@ namespace App.Models
             get
             {
                 var texto = (Custo ?? "").Replace("R$", "").Trim();
-                if (!Regex.IsMatch(texto, @"^([0-9]{1,3}(\.[0-9]{3})+|[0-9]{1,9})(,[0-9]{1,2})?$")) return null;
+                // No máximo dois grupos de milhar (999.999.999): o número sempre cabe no decimal.
+                if (texto.Length > 20 || !Regex.IsMatch(texto, @"^([0-9]{1,3}(\.[0-9]{3}){1,2}|[0-9]{1,9})(,[0-9]{1,2})?$")) return null;
 
-                var valor = decimal.Parse(texto.Replace(".", "").Replace(',', '.'), CultureInfo.InvariantCulture);
-                return valor > 0 && valor <= 100_000_000m ? valor : null;
+                return decimal.TryParse(texto.Replace(".", "").Replace(',', '.'), NumberStyles.AllowDecimalPoint,
+                        CultureInfo.InvariantCulture, out var valor)
+                    && valor > 0 && valor <= 100_000_000m ? valor : null;
             }
         }
 

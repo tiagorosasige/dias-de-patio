@@ -48,10 +48,11 @@ namespace App.Models
             }
         }
 
+        // A ordem e o teto ficam no banco: entrada mais antiga primeiro é o carro parado há mais tempo.
         public List<Carro> Listar() =>
             Carros.Find(Filtro.Eq(c => c.NaPista, true))
-                .ToList()
-                .OrderByDescending(c => c.DiasParado)
+                .SortBy(c => c.Entrada)
+                .Limit(Carro.MaximoNaTela)
                 .ToList();
 
         public string? Incluir(Carro carro)

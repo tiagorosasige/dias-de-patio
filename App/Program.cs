@@ -21,7 +21,7 @@ builder.Services.AddScoped(servicos => new DBAccess(LicencaMiddleware.BancoAtual
 
 // Modo de exemplo: só em desenvolvimento e com DADOS_DE_EXEMPLO=1.
 var dadosDeExemplo = builder.Environment.IsDevelopment()
-    && Environment.GetEnvironmentVariable("DADOS_DE_EXEMPLO") == "1";
+    && builder.Configuration["DADOS_DE_EXEMPLO"] == "1";
 
 // No modo de exemplo os carros ficam na memória e o banco nem é aberto.
 if (dadosDeExemplo)

@@ -6,13 +6,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
-  <!-- Telas de exemplo do modelo: continuam na pasta, mas ficam fora do app. -->
-  <ItemGroup>
-    <Compile Remove="Controllers\DashboardController.cs;Controllers\EtiquetasController.cs;Controllers\IntegracoesController.cs;Controllers\LancamentosController.cs" />
-    <Compile Remove="Models\Autocompletar.cs;Models\DashBoardPadrao.cs;Models\ErrorViewModel.cs;Models\IntegracoesModel.cs;Models\LancamentosModel.cs;Models\Pager.cs" />
-    <Content Remove="Views\Dashboard\*.cshtml;Views\Etiquetas\*.cshtml;Views\Integracoes\*.cshtml;Views\Lancamentos\*.cshtml;Views\Shared\Error.cshtml" />
-  </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="MongoDB.Driver" Version="3.10.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
